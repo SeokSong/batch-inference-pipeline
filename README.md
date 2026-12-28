@@ -1,20 +1,30 @@
-# batch-inference-pipeline
+# Batch Inference Pipeline
 
-A sentiment-analysis service that groups individual requests into batches before calling the model.
-Go handles the API and the worker, Redis holds the queue, cache and results, and a Python server runs
-DistilBERT.
+A sentiment-analysis service that groups single requests into batches before calling the model. On one
+CPU-only machine, batches of 32 raise full-pipeline throughput **3.8x** over one request at a time.
 
-```
-client -> API (Go, :8080) -> Redis queue -> worker (Go) -> model server (FastAPI, :8000)
-              |                                |
-              +---- Redis: cache, status, results
-```
+![Architecture: a client calls the Go API, which checks a Redis cache and queues new requests in Redis. A Go worker batches them, calls the Python model server and saves the results to Redis. Results: 3.8x throughput, 231 ms p99 at 100 requests/s, 0 failed requests.](docs/architecture.webp)
+
+## How it works
+
+1. The **API** (Go) checks the cache. On a hit it answers right away; otherwise it queues the request in
+   Redis and returns an ID.
+2. The **worker** (Go) collects a batch and sends it to the model server in one call.
+3. The **model server** (Python, FastAPI) runs DistilBERT on the whole batch.
+4. The worker saves the results to Redis, and the client fetches its result by ID.
 
 - **Batching:** the worker takes up to 32 requests, or whatever arrives within 100 ms of the first one.
 - **Cache:** results are stored for 24 hours under a SHA-256 hash of the input text.
 - **Retries:** a request is retried up to 3 times when the model server returns an error.
 
-`queue/` is a separate, earlier exercise: a basic Redis task queue.
+| Folder | What it holds |
+|---|---|
+| `batch_model_inference/load-balancer` | The API |
+| `batch_model_inference/worker` | Batching, retries and saving results |
+| `batch_model_inference/model-server` | DistilBERT behind FastAPI |
+| `batch_model_inference/producer` | Test data, and a script that queues it directly |
+| `benchmarks` | Benchmark script, load generator and raw results |
+| `queue` | A separate, earlier exercise: a basic Redis task queue |
 
 ## Results
 
