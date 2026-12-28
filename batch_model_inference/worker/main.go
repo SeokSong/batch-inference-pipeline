@@ -2,25 +2,41 @@ package main
 
 import (
 	"context"     
-    "log"           
-    "time" 
+	"log"
+	"os"
+	"strconv"
+	"time"
 
 	"github.com/redis/go-redis/v9"
 )
 
 const (
-    MaxBatchSize = 32
-    MaxWaitTime  = 100 * time.Millisecond
+	DefaultMaxBatchSize = 32 // the model server rejects larger batches
+	MaxWaitTime         = 100 * time.Millisecond
 )
+
+// maxBatchSize reads MAX_BATCH_SIZE (1-32) so benchmarks can compare batch sizes.
+func maxBatchSize() int {
+	v := os.Getenv("MAX_BATCH_SIZE")
+	if v == "" {
+		return DefaultMaxBatchSize
+	}
+	n, err := strconv.Atoi(v)
+	if err != nil || n < 1 || n > DefaultMaxBatchSize {
+		log.Fatalf("MAX_BATCH_SIZE must be between 1 and %d, got %q", DefaultMaxBatchSize, v)
+	}
+	return n
+}
 
 func main() {
 	ctx := context.Background()
     rdb := redis.NewClient(&redis.Options{Addr: "localhost:6379"})
 	
-	log.Println("Worker starting...")
+	batchSize := maxBatchSize()
+	log.Printf("Worker starting (max batch %d, max wait %s)...", batchSize, MaxWaitTime)
 
 	for {
-		batch := collect_batch(ctx, rdb, MaxBatchSize, MaxWaitTime)
+		batch := collect_batch(ctx, rdb, batchSize, MaxWaitTime)
 		if len(batch) == 0 {
             // No requests available, try again
             continue

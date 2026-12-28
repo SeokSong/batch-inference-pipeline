@@ -41,7 +41,8 @@ def predict_batch(inputs: list[str]) -> list[dict]:
     
     logger.info(f"Running inference on batch of {len(inputs)} inputs")
     
-    results = classifer(inputs)
+    # Without batch_size the pipeline runs the model on one input at a time.
+    results = classifer(inputs, batch_size=len(inputs))
     
     logger.info(f"Batch inference complete. Results: {results}")
     return results

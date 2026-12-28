@@ -1,0 +1,19 @@
+commit: d510e78
+machine: Apple M3 Pro, date: 2026-12-28
+
+## Model server, batch 1 vs 32
+batch=1: median 92.2 items/s (runs: 92.3, 92.2, 92.0)
+batch=32: median 107.5 items/s (runs: 104.6, 107.5, 108.4)
+speedup: 1.16x
+
+## Pipeline throughput: time to drain 1,500 queued requests
+max_batch=32 drain: 1500 requests, completed=1500 failed=0 in 15.61s => 96.1 req/s
+max_batch=32 drain: 1500 requests, completed=1500 failed=0 in 15.26s => 98.3 req/s
+max_batch=32 drain: 1500 requests, completed=1500 failed=0 in 14.91s => 100.6 req/s
+
+## Partial batch: 5 requests at once to an idle worker
+end-to-end latency (all): n=5 mean=1044.8ms p50=1255.2ms p95=1267.3ms p99=1267.3ms max=1267.3ms
+end-to-end latency (all): n=5 mean=884.7ms p50=1098.5ms p95=1106.5ms p99=1106.5ms max=1106.5ms
+end-to-end latency (all): n=5 mean=888.5ms p50=1101.6ms p95=1109.6ms p99=1109.6ms max=1109.6ms
+end-to-end latency (all): n=5 mean=887.4ms p50=1100.2ms p95=1108.2ms p99=1108.2ms max=1108.2ms
+end-to-end latency (all): n=5 mean=876.5ms p50=1086.4ms p95=1094.4ms p99=1094.4ms max=1094.4ms
