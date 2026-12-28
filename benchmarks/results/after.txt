@@ -1,0 +1,103 @@
+commit: d510e78 plus working tree (batch_size and batching-window fixes)
+machine: Apple M3 Pro, date: 2026-12-28
+
+## Model server, batch 1 vs 32
+batch=1: median 93.7 items/s (runs: 94.9, 93.7, 87.6)
+batch=32: median 466.5 items/s (runs: 466.5, 461.6, 489.6)
+speedup: 4.98x
+
+## Pipeline throughput: time to drain 1,500 queued requests
+max_batch=1 drain: 1500 requests, completed=1500 failed=0 in 15.08s => 99.5 req/s
+max_batch=32 drain: 1500 requests, completed=1500 failed=0 in 4.07s => 368.3 req/s
+max_batch=1 drain: 1500 requests, completed=1500 failed=0 in 15.54s => 96.5 req/s
+max_batch=32 drain: 1500 requests, completed=1500 failed=0 in 4.02s => 372.7 req/s
+max_batch=1 drain: 1500 requests, completed=1500 failed=0 in 16.25s => 92.3 req/s
+max_batch=32 drain: 1500 requests, completed=1500 failed=0 in 4.10s => 366.3 req/s
+
+## Partial batch: 5 requests at once to an idle worker
+end-to-end latency (all): n=5 mean=304.1ms p50=304.1ms p95=312.3ms p99=312.3ms max=312.3ms
+end-to-end latency (all): n=5 mean=165.5ms p50=165.3ms p95=173.6ms p99=173.6ms max=173.6ms
+end-to-end latency (all): n=5 mean=139.1ms p50=139.0ms p95=147.3ms p99=147.3ms max=147.3ms
+end-to-end latency (all): n=5 mean=142.1ms p50=140.8ms p95=149.1ms p99=149.1ms max=149.1ms
+end-to-end latency (all): n=5 mean=147.1ms p50=147.0ms p95=155.3ms p99=155.3ms max=155.3ms
+
+## End-to-end latency at a fixed request rate, 30 s each
+e2e: offered=100 req/s for 30.0s (3000 sent, 0 http errors), completed=3000 failed=0 unfinished=0 cache_hits=0 (0.0%)
+e2e: achieved throughput=99.7 req/s (completed / time from first send to last completion)
+end-to-end latency (all): n=3000 mean=130.6ms p50=130.3ms p95=200.6ms p99=216.6ms max=292.3ms
+e2e: offered=200 req/s for 30.0s (6000 sent, 0 http errors), completed=6000 failed=0 unfinished=0 cache_hits=0 (0.0%)
+e2e: achieved throughput=199.1 req/s (completed / time from first send to last completion)
+end-to-end latency (all): n=6000 mean=161.3ms p50=161.2ms p95=230.7ms p99=239.6ms max=259.4ms
+e2e: offered=250 req/s for 30.0s (7500 sent, 0 http errors), completed=7500 failed=0 unfinished=0 cache_hits=0 (0.0%)
+e2e: achieved throughput=248.6 req/s (completed / time from first send to last completion)
+end-to-end latency (all): n=7500 mean=143.5ms p50=143.5ms p95=198.0ms p99=205.8ms max=242.6ms
+e2e: offered=100 req/s for 30.0s (3000 sent, 0 http errors), completed=3000 failed=0 unfinished=0 cache_hits=0 (0.0%)
+e2e: achieved throughput=99.5 req/s (completed / time from first send to last completion)
+end-to-end latency (all): n=3000 mean=141.8ms p50=140.8ms p95=215.9ms p99=263.9ms max=343.9ms
+e2e: offered=200 req/s for 30.0s (6000 sent, 0 http errors), completed=6000 failed=0 unfinished=0 cache_hits=0 (0.0%)
+e2e: achieved throughput=199.2 req/s (completed / time from first send to last completion)
+end-to-end latency (all): n=6000 mean=163.8ms p50=163.6ms p95=233.8ms p99=246.7ms max=368.7ms
+e2e: offered=250 req/s for 30.0s (7500 sent, 0 http errors), completed=7500 failed=0 unfinished=0 cache_hits=0 (0.0%)
+e2e: achieved throughput=248.6 req/s (completed / time from first send to last completion)
+end-to-end latency (all): n=7500 mean=144.7ms p50=144.7ms p95=199.9ms p99=207.2ms max=250.2ms
+e2e: offered=100 req/s for 30.0s (3000 sent, 0 http errors), completed=3000 failed=0 unfinished=0 cache_hits=0 (0.0%)
+e2e: achieved throughput=99.7 req/s (completed / time from first send to last completion)
+end-to-end latency (all): n=3000 mean=139.3ms p50=138.9ms p95=211.3ms p99=230.7ms max=279.4ms
+e2e: offered=200 req/s for 30.0s (6000 sent, 0 http errors), completed=6000 failed=0 unfinished=0 cache_hits=0 (0.0%)
+e2e: achieved throughput=199.0 req/s (completed / time from first send to last completion)
+end-to-end latency (all): n=6000 mean=553.8ms p50=336.1ms p95=1682.7ms p99=1844.6ms max=1961.5ms
+e2e: offered=250 req/s for 30.0s (7500 sent, 0 http errors), completed=7500 failed=0 unfinished=0 cache_hits=0 (0.0%)
+e2e: achieved throughput=248.5 req/s (completed / time from first send to last completion)
+end-to-end latency (all): n=7500 mean=147.3ms p50=147.3ms p95=202.9ms p99=212.2ms max=253.9ms
+
+## Cache, dataset with 493 unique texts in 5,000 requests
+e2e: offered=200 req/s for 25.0s (5000 sent, 0 http errors), completed=5000 failed=0 unfinished=0 cache_hits=4479 (89.6%)
+e2e: achieved throughput=200.0 req/s (completed / time from first send to last completion)
+end-to-end latency (all): n=5000 mean=14.9ms p50=0.6ms p95=138.1ms p99=203.7ms max=266.8ms
+  cache hits: n=4479 mean=0.7ms p50=0.6ms p95=1.6ms p99=2.2ms max=10.9ms
+  cache misses: n=521 mean=136.8ms p50=136.1ms p95=221.3ms p99=247.3ms max=266.8ms
+e2e: offered=200 req/s for 25.0s (5000 sent, 0 http errors), completed=5000 failed=0 unfinished=0 cache_hits=4481 (89.6%)
+e2e: achieved throughput=200.0 req/s (completed / time from first send to last completion)
+end-to-end latency (all): n=5000 mean=14.7ms p50=0.6ms p95=135.6ms p99=203.0ms max=253.6ms
+  cache hits: n=4481 mean=0.8ms p50=0.6ms p95=1.8ms p99=2.4ms max=19.7ms
+  cache misses: n=519 mean=134.2ms p50=132.6ms p95=218.4ms p99=237.6ms max=253.6ms
+
+## API accept rate, 50 clients, worker stopped (queued, not processed)
+ingest: 50000 requests, c=50, 2.78s, 18005 req/s, errors=0
+accept latency: n=50000 mean=2.8ms p50=2.7ms p95=3.5ms p99=4.1ms max=18.3ms
+ingest: 50000 requests, c=50, 2.70s, 18552 req/s, errors=0
+accept latency: n=50000 mean=2.7ms p50=2.6ms p95=3.4ms p99=3.9ms max=8.5ms
+ingest: 50000 requests, c=50, 2.74s, 18279 req/s, errors=0
+accept latency: n=50000 mean=2.7ms p50=2.7ms p95=3.6ms p99=4.3ms max=11.6ms
+
+## Second latency session, 5 more runs per rate (some runs above were slow)
+e2e: offered=200 req/s for 30.0s (6000 sent, 0 http errors), completed=6000 failed=0 unfinished=0 cache_hits=0 (0.0%)
+e2e: achieved throughput=199.2 req/s (completed / time from first send to last completion)
+end-to-end latency (all): n=6000 mean=960.1ms p50=779.5ms p95=2604.5ms p99=2772.5ms max=2833.1ms
+e2e: offered=250 req/s for 30.0s (7500 sent, 0 http errors), completed=7500 failed=0 unfinished=0 cache_hits=0 (0.0%)
+e2e: achieved throughput=241.3 req/s (completed / time from first send to last completion)
+end-to-end latency (all): n=7500 mean=2287.1ms p50=2441.0ms p95=4836.6ms p99=5047.2ms max=5153.4ms
+e2e: offered=200 req/s for 30.0s (6000 sent, 0 http errors), completed=6000 failed=0 unfinished=0 cache_hits=0 (0.0%)
+e2e: achieved throughput=199.2 req/s (completed / time from first send to last completion)
+end-to-end latency (all): n=6000 mean=161.3ms p50=160.9ms p95=230.6ms p99=238.3ms max=252.6ms
+e2e: offered=250 req/s for 30.0s (7500 sent, 0 http errors), completed=7500 failed=0 unfinished=0 cache_hits=0 (0.0%)
+e2e: achieved throughput=248.6 req/s (completed / time from first send to last completion)
+end-to-end latency (all): n=7500 mean=143.2ms p50=143.3ms p95=197.6ms p99=204.1ms max=242.2ms
+e2e: offered=200 req/s for 30.0s (6000 sent, 0 http errors), completed=6000 failed=0 unfinished=0 cache_hits=0 (0.0%)
+e2e: achieved throughput=199.2 req/s (completed / time from first send to last completion)
+end-to-end latency (all): n=6000 mean=160.3ms p50=160.6ms p95=229.5ms p99=236.6ms max=253.2ms
+e2e: offered=250 req/s for 30.0s (7500 sent, 0 http errors), completed=7500 failed=0 unfinished=0 cache_hits=0 (0.0%)
+e2e: achieved throughput=248.5 req/s (completed / time from first send to last completion)
+end-to-end latency (all): n=7500 mean=143.3ms p50=143.3ms p95=198.6ms p99=205.9ms max=238.0ms
+e2e: offered=200 req/s for 30.0s (6000 sent, 0 http errors), completed=6000 failed=0 unfinished=0 cache_hits=0 (0.0%)
+e2e: achieved throughput=199.2 req/s (completed / time from first send to last completion)
+end-to-end latency (all): n=6000 mean=159.9ms p50=160.0ms p95=229.5ms p99=236.5ms max=255.1ms
+e2e: offered=250 req/s for 30.0s (7500 sent, 0 http errors), completed=7500 failed=0 unfinished=0 cache_hits=0 (0.0%)
+e2e: achieved throughput=248.6 req/s (completed / time from first send to last completion)
+end-to-end latency (all): n=7500 mean=142.9ms p50=143.2ms p95=197.5ms p99=203.1ms max=243.0ms
+e2e: offered=200 req/s for 30.0s (6000 sent, 0 http errors), completed=6000 failed=0 unfinished=0 cache_hits=0 (0.0%)
+e2e: achieved throughput=199.2 req/s (completed / time from first send to last completion)
+end-to-end latency (all): n=6000 mean=160.0ms p50=160.2ms p95=229.5ms p99=236.4ms max=254.5ms
+e2e: offered=250 req/s for 30.0s (7500 sent, 0 http errors), completed=7500 failed=0 unfinished=0 cache_hits=0 (0.0%)
+e2e: achieved throughput=248.6 req/s (completed / time from first send to last completion)
+end-to-end latency (all): n=7500 mean=141.7ms p50=141.9ms p95=197.4ms p99=203.3ms max=241.4ms
