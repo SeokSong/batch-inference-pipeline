@@ -1,0 +1,57 @@
+[
+  {
+    "task_type": "send_email",
+    "data": {
+      "message_id": "msg-6f2a1b3c",
+      "to": "alice@example.com",
+      "subject": "Your report is ready",
+      "body": "Hi Alice,\nYour requested report is attached.\nRegards,\nTeam",
+      "priority": "medium",
+      "created_at": "2026-01-30T15:10:00Z",
+      "callback_url": "https://example.com/webhook/email-status"
+    }
+  },
+  {
+    "task_type": "process_image",
+    "data": {
+      "job_id": "imgjob-1a2b3c",
+      "source_path": "/Users/seoksong/Documents/Projects/img/photo1.png",
+      "operations": [
+        "load",
+        "preprocess",
+        "generate_plt"
+      ],
+      "plt_params": {
+        "type": "histogram",
+        "bins": 64,
+        "channel": "grayscale"
+      },
+      "output": {
+        "plt_path": "/tmp/imgjob-1a2b3c_plot.png"
+      },
+      "priority": "high",
+      "created_at": "2026-01-30T15:12:00Z",
+      "callback_url": "https://example.com/webhook/image-jobxs"
+    }
+  },
+  {
+    "task_type": "process_image",
+    "data": {
+      "job_id": "imgjob-batch-9f8e",
+      "source_dir": "/Users/seoksong/Documents/Projects/img",
+      "operations": [
+        "iterate_files",
+        "preprocess",
+        "generate_plt"
+      ],
+      "plt_params": {
+        "type": "rgb_histogram",
+        "bins": 32
+      },
+      "output_dir": "/tmp/imgjob-batch-9f8e/plots",
+      "priority": "high",
+      "created_at": "2026-01-30T15:15:00Z",
+      "callback_url": "https://example.com/webhook/image-batch"
+    }
+  }
+]

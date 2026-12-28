@@ -1,0 +1,50 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Editors / IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Go build output
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+bin/
+/batch_model_inference/worker/worker
+/batch_model_inference/producer/producer
+/batch_model_inference/load-balancer/load-balancer
+/queue/queue
+go.work
+go.work.sum
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+*.egg-info/
+
+# Hugging Face / model caches
+.cache/
+*.safetensors
+*.bin
+
+# Secrets / env
+.env
+.env.*
+
+# Archives / scratch
+*.zip
+temp.txt
